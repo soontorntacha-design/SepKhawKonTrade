@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockPulse — รวมบทความหุ้น</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Noto+Serif+Thai:wght@700;900&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0e17;
+  --surface:#111827;
+  --surface2:#1a2235;
+  --surface3:#222d42;
+  --text:#e2e8f0;
+  --text2:#8896b0;
+  --green:#00e68a;
+  --green-dim:rgba(0,230,138,0.12);
+  --red:#ff4757;
+  --red-dim:rgba(255,71,87,0.12);
+  --gold:#f0b90b;
+  --gold-dim:rgba(240,185,11,0.1);
+  --accent:#3b82f6;
+  --accent-dim:rgba(59,130,246,0.12);
+  --border:#1e293b;
+  --radius:12px;
+}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Noto Sans Thai','Outfit',sans-serif;
+  line-height:1.7;
+  min-height:100vh;
+}
+
+/* TICKER TAPE */
+.ticker-wrap{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  overflow:hidden;
+  height:36px;
+  display:flex;
+  align-items:center;
+}
+.ticker-track{
+  display:flex;
+  gap:40px;
+  animation:ticker 30s linear infinite;
+  white-space:nowrap;
+}
+@keyframes ticker{
+  0%{transform:translateX(0);}
+  100%{transform:translateX(-50%);}
+}
+.tick-item{
+  font-family:'DM Mono',monospace;
+  font-size:12px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-shrink:0;
+}
+.tick-item .sym{color:var(--text);font-weight:500;}
+.tick-item .up{color:var(--green);}
+.tick-item .down{color:var(--red);}
+
+/* HEADER */
+header{
+  max-width:1200px;
+  margin:0 auto;
+  padding:28px 24px 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:16px;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+}
+.logo-icon{
+  width:40px;height:40px;
+  background:linear-gradient(135deg,var(--green),var(--accent));
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Outfit',sans-serif;
+  font-weight:800;font-size:18px;color:var(--bg);
+}
+.logo-text{
+  font-family:'Outfit',sans-serif;
+  font-weight:700;font-size:24px;
+  background:linear-gradient(90deg,var(--text),var(--text2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.header-actions{display:flex;gap:10px;align-items:center;}
+.btn{
+  padding:10px 20px;
+  border-radius:10px;
+  font-family:'Noto Sans Thai',sans-serif;
+  font-size:14px;font-weight:600;
+  cursor:pointer;border:none;
+  transition:all 0.25s;
+  display:flex;align-items:center;gap:6px;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--green),#00c474);
+  color:var(--bg);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,230,138,0.25);}
+.btn-ghost{
+  background:var(--surface2);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+.btn-ghost:hover{background:var(--surface3);}
+
+/* STATS ROW */
+.stats-row{
+  max-width:1200px;margin:24px auto 0;
+  padding:0 24px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+.stat-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px 20px;
+  transition:border-color 0.3s;
+}
+.stat-card:hover{border-color:var(--surface3);}
+.stat-label{font-size:12px;color:var(--text2);margin-bottom:4px;font-weight:500;}
+.stat-value{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;}
+.stat-value .up{color:var(--green);}
+.stat-value .down{color:var(--red);}
+.stat-value .gold{color:var(--gold);}
+
+/* TABS + SEARCH */
+.controls{
+  max-width:1200px;margin:32px auto 0;padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;
+}
+.tabs{display:flex;gap:4px;background:var(--surface);border-radius:10px;padding:4px;}
+.tab{
+  padding:8px 18px;border-radius:8px;font-size:13px;font-weight:500;
+  color:var(--text2);cursor:pointer;transition:all 0.2s;border:none;background:none;
+  font-family:'Noto Sans Thai',sans-serif;
+}
+.tab.active{background:var(--surface3);color:var(--text);}
+.tab:hover:not(.active){color:var(--text);}
+.search-input{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:10px 16px;font-family:'Noto Sans Thai',sans-serif;font-size:14px;
+  color:var(--text);outline:none;width:260px;transition:border-color 0.3s;
+}
+.search-input::placeholder{color:var(--text2);}
+.search-input:focus{border-color:var(--accent);}
+
+/* ARTICLES GRID */
+.grid-wrap{max-width:1200px;margin:24px auto 0;padding:0 24px 60px;}
+.articles-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+  gap:18px;
+}
+.article-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:24px;
+  cursor:pointer;
+  transition:all 0.3s ease;
+  position:relative;
+  overflow:hidden;
+  animation:cardIn 0.5s ease both;
+}
+.article-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--green),var(--accent));
+  opacity:0;transition:opacity 0.3s;
+}
+.article-card:hover{
+  border-color:var(--surface3);
+  transform:translateY(-4px);
+  box-shadow:0 16px 48px rgba(0,0,0,0.3);
+}
+.article-card:hover::before{opacity:1;}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+.card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.card-tag{
+  padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:0.3px;
+}
+.tag-analysis{background:var(--accent-dim);color:var(--accent);}
+.tag-news{background:var(--green-dim);color:var(--green);}
+.tag-strategy{background:var(--gold-dim);color:var(--gold);}
+.tag-review{background:var(--red-dim);color:var(--red);}
+.tag-knowledge{background:rgba(168,85,247,0.12);color:#a855f7;}
+.card-menu{
+  width:28px;height:28px;border-radius:6px;border:none;
+  background:transparent;color:var(--text2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;transition:all 0.2s;position:relative;
+}
+.card-menu:hover{background:var(--surface2);color:var(--red);}
+
+.card-title{
+  font-family:'Noto Serif Thai',serif;
+  font-size:18px;font-weight:700;line-height:1.5;
+  margin-bottom:8px;
+}
+.card-excerpt{
+  font-size:14px;color:var(--text2);line-height:1.6;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  margin-bottom:16px;
+}
+.card-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:14px;border-top:1px solid var(--border);
+}
+.card-author{font-size:13px;font-weight:500;color:var(--text2);}
+.card-meta{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text2);}
+.card-meta span{display:flex;align-items:center;gap:4px;}
+
+/* EMPTY STATE */
+.empty-state{
+  text-align:center;padding:80px 24px;color:var(--text2);
+}
+.empty-state .icon{font-size:48px;margin-bottom:16px;opacity:0.3;}
+.empty-state h3{font-size:18px;color:var(--text);margin-bottom:8px;}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);
+  z-index:1000;display:none;align-items:center;justify-content:center;
+  padding:24px;
+  opacity:0;transition:opacity 0.3s;
+}
+.modal-overlay.show{display:flex;opacity:1;}
+.modal{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;width:100%;max-width:600px;
+  max-height:90vh;overflow-y:auto;
+  animation:modalIn 0.35s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95) translateY(16px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:24px 28px 0;
+}
+.modal-header h2{
+  font-family:'Noto Serif Thai',serif;
+  font-size:22px;font-weight:700;
+}
+.modal-close{
+  width:36px;height:36px;border-radius:10px;border:1px solid var(--border);
+  background:none;color:var(--text);cursor:pointer;font-size:18px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.modal-close:hover{background:var(--surface2);border-color:var(--red);color:var(--red);}
+.modal-body{padding:20px 28px 28px;}
+.form-group{margin-bottom:18px;}
+.form-label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text2);}
+.form-input,.form-textarea,.form-select{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:12px 16px;font-family:'Noto Sans Thai',sans-serif;
+  font-size:14px;color:var(--text);outline:none;transition:border-color 0.3s;
+}
+.form-textarea{min-height:100px;resize:vertical;line-height:1.6;}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--accent);}
+.form-select{appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%238896b0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;
+}
+.form-select option{background:var(--surface);color:var(--text);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}
+
+/* VIEW MODAL */
+.view-modal .modal{max-width:720px;}
+.view-content{padding:0 28px 28px;}
+.view-content .tag-line{margin-bottom:16px;}
+.view-content h1{
+  font-family:'Noto Serif Thai',serif;font-size:26px;font-weight:900;
+  line-height:1.5;margin-bottom:12px;
+}
+.view-content .meta-line{
+  font-size:13px;color:var(--text2);padding-bottom:20px;
+  border-bottom:1px solid var(--border);margin-bottom:20px;
+  display:flex;gap:16px;flex-wrap:wrap;
+}
+.view-content .body-text{
+  font-size:15px;line-height:1.9;color:var(--text);
+  white-space:pre-wrap;
+}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--green);color:var(--bg);
+  padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;
+  z-index:2000;opacity:0;transition:all 0.4s ease;
+  box-shadow:0 8px 32px rgba(0,230,138,0.3);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .articles-grid{grid-template-columns:1fr;}
+  .controls{flex-direction:column;align-items:stretch;}
+  .search-input{width:100%;}
+  .form-row{grid-template-columns:1fr;}
+  header{padding:20px 16px 0;}
+  .stats-row,.controls,.grid-wrap{padding-left:16px;padding-right:16px;}
+  .header-actions .btn span.hide-m{display:none;}
+}
+@media(max-width:480px){
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;}
+  .modal{margin:12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker"></div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <a href="#" class="logo">
+    <div class="logo-icon">SP</div>
+    <span class="logo-text">StockPulse</span>
+  </a>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="exportData()">📥 <span class="hide-m">ส่งออก</span></button>
+    <button class="btn btn-primary" onclick="openAddModal()">＋ <span class="hide-m">เพิ่มบทความ</span></button>
+  </div>
+</header>
+
+<!-- STATS -->
+<div class="stats-row" id="statsRow"></div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="tabs" id="tabsContainer"></div>
+  <input class="search-input" type="text" placeholder="🔍 ค้นหาบทความ..." id="searchInput" oninput="renderArticles()">
+</div>
+
+<!-- ARTICLES -->
+<div class="grid-wrap">
+  <div class="articles-grid" id="articlesGrid"></div>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">เพิ่มบทความใหม่</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">หัวข้อบทความ *</label>
+        <input class="form-input" id="fTitle" placeholder="เช่น วิเคราะห์หุ้น DELTA ไตรมาส 1/2026">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">หมวดหมู่</label>
+          <select class="form-select" id="fCategory">
+            <option value="analysis">📊 วิเคราะห์หุ้น</option>
+            <option value="news">📰 ข่าวตลาด</option>
+            <option value="strategy">🎯 กลยุทธ์ลงทุน</option>
+            <option value="review">📋 รีวิวพอร์ต</option>
+            <option value="knowledge">📚 ความรู้ทั่วไป</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ผู้เขียน</label>
+          <input class="form-input" id="fAuthor" placeholder="ชื่อผู้เขียน">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">เนื้อหาย่อ</label>
+        <input class="form-input" id="fExcerpt" placeholder="สรุปสั้นๆ เกี่ยวกับบทความ">
+      </div>
+      <div class="form-group">
+        <label class="form-label">เนื้อหาเต็ม</label>
+        <textarea class="form-textarea" id="fBody" placeholder="เขียนเนื้อหาบทความที่นี่..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">หุ้นที่เกี่ยวข้อง</label>
+          <input class="form-input" id="fTickers" placeholder="เช่น SET, DELTA, AOT">
+        </div>
+        <div class="form-group">
+          <label class="form-label">แนวโน้ม</label>
+          <select class="form-select" id="fSentiment">
+            <option value="bullish">🟢 Bullish</option>
+            <option value="bearish">🔴 Bearish</option>
+            <option value="neutral">⚪ Neutral</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="saveArticle()">💾 บันทึก</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="modal-overlay view-modal" id="viewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>อ่านบทความ</h2>
+      <button class="modal-close" onclick="closeViewModal()">✕</button>
+    </div>
+    <div class="view-content" id="viewContent"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const TAG_MAP = {
+  analysis: { label: '📊 วิเคราะห์หุ้น', cls: 'tag-analysis' },
+  news:     { label: '📰 ข่าวตลาด',     cls: 'tag-news' },
+  strategy: { label: '🎯 กลยุทธ์ลงทุน', cls: 'tag-strategy' },
+  review:   { label: '📋 รีวิวพอร์ต',   cls: 'tag-review' },
+  knowledge:{ label: '📚 ความรู้ทั่วไป', cls: 'tag-knowledge' },
+};
+
+const TICKER_DATA = [
+  { sym: 'SET', val: '1,428.35', chg: '+12.40', pct: '+0.88%', up: true },
+  { sym: 'DELTA', val: '892.00', chg: '+18.00', pct: '+2.06%', up: true },
+  { sym: 'AOT', val: '62.75', chg: '-0.50', pct: '-0.79%', up: false },
+  { sym: 'GULF', val: '38.25', chg: '+0.75', pct: '+2.00%', up: true },
+  { sym: 'CPALL', val: '58.50', chg: '-1.25', pct: '-2.09%', up: false },
+  { sym: 'PTT', val: '32.00', chg: '+0.25', pct: '+0.79%', up: true },
+  { sym: 'KBANK', val: '142.50', chg: '+3.00', pct: '+2.15%', up: true },
+  { sym: 'SCB', val: '98.75', chg: '-0.75', pct: '-0.75%', up: false },
+  { sym: 'ADVANC', val: '268.00', chg: '+5.00', pct: '+1.90%', up: true },
+  { sym: 'BEM', val: '8.90', chg: '+0.10', pct: '+1.14%', up: true },
+];
+
+const DEFAULT_ARTICLES = [
+  {
+    id:'d1', title:'วิเคราะห์ SET Index ปี 2026 — จุดเปลี่ยนสำคัญที่ต้องจับตา',
+    excerpt:'ภาพรวมตลาดหุ้นไทยปี 2026 กับปัจจัยบวกลบที่จะกำหนดทิศทาง SET Index',
+    body:'ตลาดหุ้นไทยในปี 2026 เผชิญกับหลายปัจจัยสำคัญ ทั้งนโยบายดอกเบี้ยของ Fed ที่เริ่มเห็นสัญญาณผ่อนคลาย และเศรษฐกิจภายในที่ฟื้นตัวจากภาคการท่องเที่ยว\n\nกลุ่มหุ้นที่น่าจับตา ได้แก่ กลุ่มพลังงาน กลุ่มธนาคาร และกลุ่มเทคโนโลยีที่ได้รับแรงหนุนจากเทรนด์ AI\n\nแนวรับสำคัญอยู่ที่ 1,380 จุด และแนวต้านที่ 1,500 จุด นักลงทุนควรจับตาปริมาณการซื้อขายเป็นหลัก',
+    category:'analysis', author:'สมศักดิ์ นักวิเคราะห์', tickers:'SET', sentiment:'bullish',
+    date:'2026-03-30', views:1842
+  },
+  {
+    id:'d2', title:'DELTA Electronics — หุ้นเทคที่ทำ All-Time High',
+    excerpt:'วิเคราะห์ปัจจัยที่ผลักดันราคาหุ้น DELTA ทำจุดสูงสุดใหม่ พร้อมประเมินมูลค่า',
+    body:'DELTA Electronics ทำ All-Time High ต่อเนื่อง ปัจจัยหลักมาจาก:\n\n1. ความต้องการ EV Charger เติบโตแรง\n2. ธุรกิจ Data Center Power ได้ประโยชน์จากเทรนด์ AI\n3. Margin ปรับตัวดีขึ้นจากสัดส่วนสินค้า High-Value\n\nอย่างไรก็ตาม PE Ratio สูงมาก ควรรอจังหวะพักตัวก่อนเข้า',
+    category:'analysis', author:'กมลวรรณ หุ้นดี', tickers:'DELTA', sentiment:'bullish',
+    date:'2026-03-29', views:2105
+  },
+  {
+    id:'d3', title:'สรุปข่าวตลาดหุ้นไทยประจำสัปดาห์ 24-28 มี.ค. 2026',
+    excerpt:'รวมข่าวสำคัญที่ส่งผลต่อตลาดหุ้นไทย ทั้งในประเทศและต่างประเทศ',
+    body:'สัปดาห์ที่ผ่านมา SET Index ปิดบวก 0.88% โดยมีข่าวสำคัญ:\n\n• กนง. คงดอกเบี้ยนโยบายที่ 2.00%\n• GDP ไตรมาส 4/2025 โตดีกว่าคาด\n• Fed ส่งสัญญาณลดดอกเบี้ยอีก 2 ครั้งในปีนี้\n• ต่างชาติซื้อสุทธิหุ้นไทย 3 วันติดต่อกัน\n\nหุ้นที่ถูกซื้อมากที่สุด: DELTA, KBANK, GULF',
+    category:'news', author:'ทีมข่าว StockPulse', tickers:'SET, DELTA, KBANK, GULF', sentiment:'bullish',
+    date:'2026-03-28', views:3210
+  },
+  {
+    id:'d4', title:'DCA vs Lump Sum — กลยุทธ์ไหนดีกว่าในปี 2026?',
+    excerpt:'เปรียบเทียบกลยุทธ์การลงทุนแบบถัวเฉลี่ยและลงทุนก้อนเดียว พร้อมจำลองผลตอบแทน',
+    body:'การลงทุนแบบ DCA (Dollar Cost Averaging) และ Lump Sum มีข้อดีข้อเสียต่างกัน\n\nDCA เหมาะกับ:\n- ตลาดที่ผันผวนสูง\n- นักลงทุนที่ต้องการลดความเสี่ยง\n- ผู้ที่มีรายได้ประจำ\n\nLump Sum เหมาะกับ:\n- ตลาดขาขึ้นชัดเจน\n- ผู้ที่มีเงินก้อนพร้อมลงทุน\n\nสถิติย้อนหลัง 20 ปี: Lump Sum ชนะ DCA ประมาณ 68% ของเวลา',
+    category:'strategy', author:'พิชิต กองทุน', tickers:'', sentiment:'neutral',
+    date:'2026-03-27', views:1567
+  },
+  {
+    id:'d5', title:'รีวิวพอร์ตลงทุน Q1/2026 — ผลตอบแทน +12%',
+    excerpt:'เปิดพอร์ตลงทุนไตรมาสแรก สิ่งที่ได้เรียนรู้และแผนปรับพอร์ตไตรมาสหน้า',
+    body:'ผลตอบแทนพอร์ตไตรมาส 1/2026: +12.3%\n\nสัดส่วนพอร์ต:\n- หุ้นไทย 40% → ผลตอบแทน +8%\n- หุ้นต่างประเทศ 30% → ผลตอบแทน +18%\n- กองทุนตราสารหนี้ 20% → ผลตอบแทน +2%\n- เงินสด 10%\n\nหุ้นที่ทำผลตอบแทนดีที่สุด: DELTA (+35%), NVDA (+22%)\nหุ้นที่แย่ที่สุด: AOT (-5%)\n\nแผนไตรมาสหน้า: เพิ่มสัดส่วนหุ้นเทคโนโลยีและลดตราสารหนี้',
+    category:'review', author:'วิทยา พอร์ตดี', tickers:'DELTA, AOT', sentiment:'bullish',
+    date:'2026-03-26', views:987
+  },
+  {
+    id:'d6', title:'PE Ratio คืออะไร? อ่านค่า PE อย่างไรให้เข้าใจ',
+    excerpt:'คู่มืออ่านค่า PE Ratio สำหรับมือใหม่ พร้อมตัวอย่างหุ้นไทยจริง',
+    body:'PE Ratio (Price-to-Earnings Ratio) คือ อัตราส่วนราคาหุ้นต่อกำไรสุทธิต่อหุ้น\n\nสูตร: PE = ราคาหุ้น / กำไรต่อหุ้น (EPS)\n\nตัวอย่าง:\nหุ้น A ราคา 100 บาท, EPS 10 บาท → PE = 10 เท่า\nหุ้น B ราคา 200 บาท, EPS 5 บาท → PE = 40 เท่า\n\nPE สูง = ตลาดคาดหวังการเติบโตสูง (Growth Stock)\nPE ต่ำ = ราคาอาจต่ำกว่ามูลค่า (Value Stock)\n\nข้อควรระวัง: PE อย่างเดียวไม่พอ ต้องดูควบคู่กับ PEG, ROE และแนวโน้มกำไร',
+    category:'knowledge', author:'อาจารย์หุ้น', tickers:'', sentiment:'neutral',
+    date:'2026-03-25', views:4521
+  },
+];
+
+let articles = [];
+let activeTab = 'all';
+let editingId = null;
+
+// ===== INIT =====
+function init() {
+  const saved = localStorage.getItem('sp_articles');
+  if (saved) {
+    try { articles = JSON.parse(saved); } catch(e) { articles = [...DEFAULT_ARTICLES]; }
+  } else {
+    articles = [...DEFAULT_ARTICLES];
+  }
+  buildTicker();
+  buildTabs();
+  renderStats();
+  renderArticles();
+}
+
+function save() {
+  localStorage.setItem('sp_articles', JSON.stringify(articles));
+}
+
+// ===== TICKER =====
+function buildTicker() {
+  const el = document.getElementById('ticker');
+  const items = [...TICKER_DATA, ...TICKER_DATA].map(t =>
+    `<span class="tick-item"><span class="sym">${t.sym}</span> ${t.val} <span class="${t.up?'up':'down'}">${t.chg} (${t.pct})</span></span>`
+  ).join('');
+  el.innerHTML = items;
+}
+
+// ===== TABS =====
+function buildTabs() {
+  const container = document.getElementById('tabsContainer');
+  const cats = [{ key:'all', label:'ทั้งหมด' }, ...Object.entries(TAG_MAP).map(([k,v])=>({ key:k, label:v.label }))];
+  container.innerHTML = cats.map(c =>
+    `<button class="tab${c.key===activeTab?' active':''}" onclick="setTab('${c.key}')">${c.label}</button>`
+  ).join('');
+}
+
+function setTab(key) {
+  activeTab = key;
+  buildTabs();
+  renderArticles();
+}
+
+// ===== STATS =====
+function renderStats() {
+  const total = articles.length;
+  const totalViews = articles.reduce((s,a)=>s+(a.views||0),0);
+  const bullish = articles.filter(a=>a.sentiment==='bullish').length;
+  const bearish = articles.filter(a=>a.sentiment==='bearish').length;
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><div class="stat-label">บทความทั้งหมด</div><div class="stat-value">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">ยอดอ่านรวม</div><div class="stat-value">${totalViews.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Bullish</div><div class="stat-value"><span class="up">${bullish}</span></div></div>
+    <div class="stat-card"><div class="stat-label">Bearish</div><div class="stat-value"><span class="down">${bearish}</span></div></div>
+  `;
+}
+
+// ===== ARTICLES =====
+function getFiltered() {
+  let list = [...articles];
+  if (activeTab !== 'all') list = list.filter(a => a.category === activeTab);
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  if (q) list = list.filter(a => a.title.toLowerCase().includes(q) || (a.excerpt||'').toLowerCase().includes(q) || (a.tickers||'').toLowerCase().includes(q));
+  list.sort((a,b) => new Date(b.date) - new Date(a.date));
+  return list;
+}
+
+function renderArticles() {
+  const list = getFiltered();
+  const grid = document.getElementById('articlesGrid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">📭</div><h3>ยังไม่มีบทความ</h3><p>กดปุ่ม "เพิ่มบทความ" เพื่อเริ่มต้น</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map((a, i) => {
+    const tag = TAG_MAP[a.category] || TAG_MAP.knowledge;
+    const sentIcon = a.sentiment==='bullish'?'🟢':a.sentiment==='bearish'?'🔴':'⚪';
+    const dateStr = formatDate(a.date);
+    return `
+    <div class="article-card" style="animation-delay:${i*0.06}s" onclick="viewArticle('${a.id}')">
+      <div class="card-top">
+        <span class="card-tag ${tag.cls}">${tag.label}</span>
+        <button class="card-menu" title="ลบ" onclick="event.stopPropagation();deleteArticle('${a.id}')">🗑</button>
+      </div>
+      <h3 class="card-title">${esc(a.title)}</h3>
+      <p class="card-excerpt">${esc(a.excerpt||'')}</p>
+      <div class="card-footer">
+        <span class="card-author">${esc(a.author||'ไม่ระบุ')}</span>
+        <div class="card-meta">
+          <span>${sentIcon}</span>
+          ${a.tickers?`<span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--gold)">${esc(a.tickers)}</span>`:''}
+          <span>${dateStr}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===== VIEW =====
+function viewArticle(id) {
+  const a = articles.find(x=>x.id===id);
+  if (!a) return;
+  a.views = (a.views||0) + 1;
+  save();
+  renderStats();
+  const tag = TAG_MAP[a.category] || TAG_MAP.knowledge;
+  const sentLabel = a.sentiment==='bullish'?'🟢 Bullish':a.sentiment==='bearish'?'🔴 Bearish':'⚪ Neutral';
+  document.getElementById('viewContent').innerHTML = `
+    <div class="tag-line"><span class="card-tag ${tag.cls}">${tag.label}</span></div>
+    <h1>${esc(a.title)}</h1>
+    <div class="meta-line">
+      <span>✍️ ${esc(a.author||'ไม่ระบุ')}</span>
+      <span>📅 ${formatDate(a.date)}</span>
+      <span>👁 ${(a.views||0).toLocaleString()} อ่าน</span>
+      <span>${sentLabel}</span>
+      ${a.tickers?`<span style="font-family:'DM Mono',monospace;color:var(--gold)">📌 ${esc(a.tickers)}</span>`:''}
+    </div>
+    <div class="body-text">${esc(a.body||a.excerpt||'')}</div>
+  `;
+  document.getElementById('viewModal').classList.add('show');
+}
+
+function closeViewModal() {
+  document.getElementById('viewModal').classList.remove('show');
+}
+
+// ===== ADD / EDIT =====
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'เพิ่มบทความใหม่';
+  clearForm();
+  document.getElementById('addModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('addModal').classList.remove('show');
+}
+
+function clearForm() {
+  ['fTitle','fExcerpt','fBody','fAuthor','fTickers'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fCategory').value = 'analysis';
+  document.getElementById('fSentiment').value = 'bullish';
+}
+
+function saveArticle() {
+  const title = document.getElementById('fTitle').value.trim();
+  if (!title) { showToast('⚠️ กรุณากรอกหัวข้อบทความ'); return; }
+  const obj = {
+    id: editingId || 'a' + Date.now(),
+    title,
+    excerpt: document.getElementById('fExcerpt').value.trim(),
+    body: document.getElementById('fBody').value.trim(),
+    category: document.getElementById('fCategory').value,
+    author: document.getElementById('fAuthor').value.trim() || 'ไม่ระบุ',
+    tickers: document.getElementById('fTickers').value.trim().toUpperCase(),
+    sentiment: document.getElementById('fSentiment').value,
+    date: new Date().toISOString().slice(0,10),
+    views: 0,
+  };
+  if (editingId) {
+    const idx = articles.findIndex(a=>a.id===editingId);
+    if (idx>=0) { obj.views = articles[idx].views; articles[idx] = obj; }
+  } else {
+    articles.unshift(obj);
+  }
+  save();
+  renderStats();
+  renderArticles();
+  closeModal();
+  showToast('✅ บันทึกบทความเรียบร้อย');
+}
+
+function deleteArticle(id) {
+  if (!confirm('ต้องการลบบทความนี้?')) return;
+  articles = articles.filter(a=>a.id!==id);
+  save();
+  renderStats();
+  renderArticles();
+  showToast('🗑 ลบบทความเรียบร้อย');
+}
+
+// ===== EXPORT =====
+function exportData() {
+  const blob = new Blob([JSON.stringify(articles, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'stock-articles.json'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 ส่งออกข้อมูลเรียบร้อย');
+}
+
+// ===== UTILS =====
+function formatDate(d) {
+  if (!d) return '';
+  const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const dt = new Date(d);
+  return `${dt.getDate()} ${months[dt.getMonth()]} ${dt.getFullYear()+543}`;
+}
+
+function esc(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// close modals on overlay click
+document.getElementById('addModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeModal(); });
+document.getElementById('viewModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeViewModal(); });
+
+init();
+</script>
+</body>
+</html>
